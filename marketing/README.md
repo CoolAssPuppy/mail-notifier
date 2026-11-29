@@ -28,6 +28,43 @@ The four 2560 × 1600 stills are packaged images of the running app: [menu bar](
 
 [Privacy panel walkthrough](external-marketing/mail-privacy-final.mp4): 7.95-second genuine feature demo showing the panel and Copy feedback. It is a reference for external feature education, not an approved campaign asset, App Preview, or network privacy audit. The stylized promotional cut is linked above rather than duplicated here; clear public use separately.
 
+## Twitter launch clip (reel)
+
+The launch clip for Twitter is built by [reel](https://github.com/CoolAssPuppy/reel) from data in this repository. No rendered file is committed.
+
+| File | What it holds |
+| --- | --- |
+| [`reel.toml`](../reel.toml) | The three videos: 16:9 (1920 × 1080), 1:1 (1080 × 1080) and 9:16 (1080 × 1920) |
+| [`brand/brand.json`](brand/brand.json) | Name, tagline, palette, the app's own UI colors and the app icon. ship reads the same file. |
+| [`video/launch/cues.mjs`](video/launch/cues.mjs) | The clock for picture and music: shots, captions, moments, music hits and the times for 4K stills |
+| [`video/launch/fixtures.mjs`](video/launch/fixtures.mjs) | The mail on screen, from Demo Mode, moved to reserved example domains |
+| [`video/launch/launch.mjs`](video/launch/launch.mjs), [`launch.css`](video/launch/launch.css) | The menu bar item, native banner and popover rebuilt in HTML from `Source/Views/MenuBarPopover.swift` in the app's light theme, shown flat |
+| [`video/launch/soundtrack.mjs`](video/launch/soundtrack.mjs) | Calm, code-made music from the same cues: a drone, soft pads, singing bowls and quiet chimes. No drums, no voiceover. |
+
+The clip is 23 s and follows the approved script of the [stylized cut](submission-candidates/mac-app-preview-stylized.mp4), shown flat. Mail Notifier is a simple utility, so it is never tilted.
+
+1. "Receive native macOS notifications whenever you get new mail." A banner springs in.
+2. "Works with Gmail and Outlook." A second banner lands, and each provider mark pops in after its name.
+3. "Unlimited accounts." A third banner lands and more stack up behind it.
+4. "You don't have to keep your mail client or browser open." The banners slide away and an envelope counts 1, 2, 3, with a ring on each new message.
+5. "Checks Gmail and Outlook directly from your Mac. No Mail Notifier server handles your email." The envelope flies into the menu bar item, the popover opens, and a new message arrives.
+6. The end card.
+
+Captions build word by word, counts and times change with a soft blur crossfade, and a slow glow drifts behind everything. Banners show the app icon, not provider marks.
+
+To build it:
+
+```bash
+reel doctor
+reel build --dry-run
+reel build                              # all three
+reel build --only launch-16x9 --stills  # plus six 3840 × 2160 PNGs for image posts
+```
+
+Finished files go to `~/Downloads/Mail Notifier videos/` (set `REEL_OUT` to change it). Render finals on a Mac with SF Pro installed. `reel doctor` warns when the brand font is missing.
+
+To change the words, the mail, the timing or the colors, edit the cues, the fixtures or `brand.json` and build again. Never edit a rendered video.
+
 ## Provenance
 
 - [Migration thread](https://ampcode.com/threads/T-01a21d66-7797-7632-b540-4e6926d25c4f): verified source for the media, repeat-tip metadata changes, and latest submission state. The source candidate ZIP matched SHA-256 `688d686c1a7ce3c0884cd78321c1bbfadc17799d5e57b53bb493fa63555aa51e` after transfer; the ZIP itself is not duplicated here.
