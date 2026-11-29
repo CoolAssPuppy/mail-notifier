@@ -25,7 +25,6 @@ const STEPS = {
   envCount: [[0, 1], [at("close", "two"), 2], [at("close", "three"), 3]],
   menuCount: [[0, TOTAL], [ARRIVE, TOTAL + 1]],
   clock: [[0, CLOCK.before], [ARRIVE, CLOCK.after]],
-  checked: [[0, `Last checked ${CLOCK.before}`], [ARRIVE, `Last checked ${CLOCK.after}`]],
   pill: [[0, `${TOTAL} unread`], [ARRIVE, `${TOTAL + 1} unread`]],
   personal: [[0, ACCOUNTS[0].unread], [ARRIVE, ACCOUNTS[0].unread + 1]],
 };
@@ -100,9 +99,10 @@ root.innerHTML = `
   </div>
   <div class="mn-envwrap"><i class="mn-ring"></i>${BIG_ENVELOPE}<span class="mn-envcount v-envCount"></span></div>
   <div class="mn-popover">
+    <!-- No "Last checked" line: the popover hides it for the first 180 s (AGENTS.md). -->
     <div class="mn-pop-head">
       ${ICON}
-      <div class="mn-pop-title"><b data-brand="name"></b><span class="v-checked"></span></div>
+      <div class="mn-pop-title"><b data-brand="name"></b></div>
       <div class="mn-pill">${ENVELOPE}<span class="v-pill"></span></div>
     </div>
     <div class="mn-cards">${ACCOUNTS.map(card).join("")}</div>
