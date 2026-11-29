@@ -59,3 +59,8 @@ marketing/**/*.jpeg
 marketing/**/*.wav
 !marketing/video/*/assets/**
 marketing/video/_reel/
+
+# Release outputs: git bundles, review-candidate zips and source checksums.
+/mail-notifier-*.bundle
+/mail-notifier-*.zip
+/mail-notifier-*.sha256
