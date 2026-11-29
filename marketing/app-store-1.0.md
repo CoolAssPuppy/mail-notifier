@@ -1,4 +1,6 @@
-# App Store Connect content
+# App Store Connect content (1.0 reference)
+
+The original 1.0 submission notes, kept for the App privacy, age rating and review answers. For listing copy (subtitle, promotional text, description, keywords, all 24 locales) use [app-store.md](app-store.md), which supersedes this file.
 
 ## App information
 
