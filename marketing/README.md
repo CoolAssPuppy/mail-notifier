@@ -61,7 +61,7 @@ reel build                              # all three
 reel build --only launch-16x9 --stills  # plus six 3840 × 2160 PNGs for image posts
 ```
 
-Finished files go to `~/Downloads/Mail Notifier videos/` (set `REEL_OUT` to change it). Render finals on a Mac with SF Pro installed. `reel doctor` warns when the brand font is missing.
+Finished files go to `Reel Renders/Mail Notifier/` in Google Drive when Google Drive for desktop is signed in, otherwise `~/Downloads/Reel Renders/Mail Notifier/` (set `REEL_OUT` to change it). Render finals on a Mac with SF Pro installed. `reel doctor` warns when the brand font is missing.
 
 To change the words, the mail, the timing or the colors, edit the cues, the fixtures or `brand.json` and build again. Never edit a rendered video.
 

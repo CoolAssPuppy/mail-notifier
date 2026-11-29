@@ -1,5 +1,5 @@
 # Videos for reel (https://github.com/CoolAssPuppy/reel). Run `reel list` and `reel build`
-# from this folder. Finished files go to ~/Downloads/Mail Notifier videos/ (REEL_OUT to change).
+# from this folder. Finished files go to Reel Renders/Mail Notifier/ in Google Drive (REEL_OUT to change).
 
 [project]
 root = "marketing/video"
