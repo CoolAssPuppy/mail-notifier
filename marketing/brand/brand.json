@@ -1,0 +1,44 @@
+{
+  "name": "Mail Notifier",
+  "tagline": "Mail alerts in your menu bar.",
+  "lines": {
+    "cta": "Free on the Mac App Store"
+  },
+  "palette": {
+    "primary": "#2E7BC4",
+    "deep": "#0D1120",
+    "surface": "#282A53",
+    "accent": "#FDB817",
+    "ink": "#0C2B49",
+    "ground": "#F1F6FB",
+    "onDeep": "#FFFFFF"
+  },
+  "ui": {
+    "background": "#F1F6FB",
+    "surface": "#E4EEF8",
+    "card": "#FFFFFF",
+    "cardElevated": "#F4F8FB",
+    "border": "#D5E3F0",
+    "borderStrong": "#BACFE4",
+    "divider": "#DEE9F3",
+    "foreground": "#0C2B49",
+    "muted": "#4B6C8C",
+    "tertiary": "#7490AB",
+    "primary": "#2E7BC4",
+    "success": "#1E8244",
+    "warning": "#C1301A",
+    "banner": "#F5F5F7",
+    "bannerText": "#1D1D1F",
+    "bannerMuted": "#6E6E73"
+  },
+  "type": {
+    "family": "SF Pro",
+    "fallback": "-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, sans-serif",
+    "display": 800,
+    "heading": 700,
+    "body": 400
+  },
+  "logos": {
+    "appIcon": "../../Images.xcassets/AppIcon.appiconset/icon_512x512@2x.png"
+  }
+}

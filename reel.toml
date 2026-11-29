@@ -1,0 +1,34 @@
+# Videos for reel (https://github.com/CoolAssPuppy/reel). Run `reel list` and `reel build`
+# from this folder. Finished files go to ~/Downloads/Mail Notifier videos/ (REEL_OUT to change).
+
+[project]
+root = "marketing/video"
+brand = "marketing/brand/brand.json"
+
+[[videos]]
+id = "launch-16x9"
+title = "Launch clip for Twitter, 16:9"
+comp = "launch/launch-16x9.html"
+encode = "landscape"
+cues = "launch/cues.mjs"
+soundtrack = "launch/soundtrack.mjs"
+cover = 5.2
+stills = true
+
+[[videos]]
+id = "launch-1x1"
+title = "Launch clip for Twitter, square"
+comp = "launch/launch-1x1.html"
+encode = "social"
+cues = "launch/cues.mjs"
+soundtrack = "launch/soundtrack.mjs"
+cover = 5.2
+
+[[videos]]
+id = "launch-9x16"
+title = "Launch clip, vertical"
+comp = "launch/launch-9x16.html"
+encode = "social"
+cues = "launch/cues.mjs"
+soundtrack = "launch/soundtrack.mjs"
+cover = 5.2

@@ -1,0 +1,123 @@
+/* The Mail Notifier launch clip, flat. Colors come from brand.json through reel's --brand-*
+   and --ui-* variables (ui is the app's light System theme); sizes in the rebuilt UI follow
+   Source/Views/MenuBarPopover.swift at 2x. Positions are per frame shape, set by
+   data-format on #root (16x9, 1x1, 9x16). */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; background: var(--brand-deep); }
+#root { position: relative; overflow: hidden; font-family: var(--brand-font); color: var(--brand-on-deep); }
+
+/* ---- background: the navy gradient with two slow glows ---- */
+.mn-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, var(--brand-surface) 0%, var(--brand-deep) 78%); overflow: hidden; }
+.mn-blob { position: absolute; display: block; width: 1300px; height: 1300px; border-radius: 50%; }
+.mn-blob.b1 { left: -300px; top: -420px; background: radial-gradient(circle, color-mix(in srgb, var(--brand-primary) 30%, transparent) 0%, transparent 62%); }
+.mn-blob.b2 { right: -360px; bottom: -480px; background: radial-gradient(circle, color-mix(in srgb, var(--brand-surface) 90%, var(--brand-primary)) 0%, transparent 60%); }
+
+.mn-mark { position: absolute; left: 56px; top: 46px; display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 600; }
+.mn-mark .mn-appicon { width: 46px; height: 46px; }
+
+/* ---- the menu bar ---- */
+.mn-menubar {
+  position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 5;
+  display: flex; align-items: center; gap: 30px; padding: 0 30px;
+  background: color-mix(in srgb, var(--brand-deep) 60%, transparent);
+  font-size: 24px;
+}
+.mn-menubar b { font-weight: 700; }
+.mn-menubar-right { margin-left: auto; display: flex; align-items: center; gap: 24px; }
+.mn-item { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; }
+.mn-env { width: 30px; height: 22px; }
+.mn-count { font-weight: 600; min-width: 18px; font-variant-numeric: tabular-nums; }
+[data-format="9x16"] .mn-menubar > span, [data-format="1x1"] .mn-menubar > span:nth-of-type(n+3) { display: none; }
+
+/* ---- captions ---- */
+.mn-cap {
+  position: absolute; font-family: var(--brand-font-display); font-weight: var(--brand-weight-display);
+  letter-spacing: -0.02em; line-height: 1.08; text-wrap: balance;
+}
+.mn-cap .w { display: inline-block; }
+.mn-cap .a { color: var(--brand-accent); }
+.mn-nowrap { display: inline-block; white-space: nowrap; }
+.mn-inline { display: inline-block; width: 0.9em; height: 0.9em; margin: 0 0.12em 0 0.18em; vertical-align: -0.08em; }
+
+[data-format="16x9"] .mn-cap { left: 130px; width: 780px; top: 50%; translate: 0 -50%; font-size: 76px; }
+[data-format="16x9"] .mn-cap.long { font-size: 62px; }
+[data-format="1x1"] .mn-cap { left: 80px; right: 80px; top: 130px; text-align: center; font-size: 62px; }
+[data-format="1x1"] .mn-cap.long { top: auto; bottom: 70px; font-size: 46px; }
+[data-format="9x16"] .mn-cap { left: 80px; right: 80px; top: 360px; text-align: center; font-size: 76px; }
+[data-format="9x16"] .mn-cap.long { top: auto; bottom: 380px; font-size: 64px; }
+
+/* ---- the interface block: banners, then the envelope ---- */
+.mn-ui { position: absolute; width: 0; height: 0; }
+.mn-envwrap { position: absolute; }
+[data-format="16x9"] .mn-ui, [data-format="16x9"] .mn-envwrap { left: 1380px; top: 560px; }
+[data-format="1x1"] .mn-ui, [data-format="1x1"] .mn-envwrap { left: 540px; top: 680px; }
+[data-format="9x16"] .mn-ui, [data-format="9x16"] .mn-envwrap { left: 540px; top: 1180px; }
+
+.mn-stack { position: absolute; left: -330px; top: -230px; width: 660px; }
+.mn-banner, .mn-ghost {
+  position: absolute; left: 0; width: 660px; height: 136px; border-radius: 30px;
+  background: color-mix(in srgb, var(--ui-banner) 94%, transparent);
+  box-shadow: 0 22px 50px color-mix(in srgb, var(--brand-deep) 60%, transparent);
+}
+.mn-banner { display: flex; gap: 20px; padding: 22px 26px; color: var(--ui-banner-text); }
+.mn-banner[data-banner="0"] { top: 0; }
+.mn-banner[data-banner="1"] { top: 158px; }
+.mn-banner[data-banner="2"], .mn-ghost { top: 316px; }
+.mn-ghost { transform-origin: 50% 100%; }
+.mn-banner .mn-appicon { width: 68px; height: 68px; flex: none; }
+.mn-banner-text { min-width: 0; flex: 1; }
+.mn-banner-top { display: flex; justify-content: space-between; font-size: 25px; }
+.mn-banner-top span { color: var(--ui-banner-muted); font-size: 21px; }
+.mn-banner-subject { font-size: 23px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mn-banner-body { font-size: 22px; color: var(--ui-banner-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mn-envwrap { display: flex; align-items: center; gap: 34px; translate: -50% -50%; }
+.mn-bigenv { width: 260px; height: 180px; color: var(--brand-on-deep); }
+.mn-envcount { font-family: var(--brand-font-display); font-size: 210px; font-weight: var(--brand-weight-display); line-height: 1; min-width: 140px; font-variant-numeric: tabular-nums; }
+.mn-ring { position: absolute; left: -40px; top: 50%; width: 340px; height: 340px; margin-top: -170px; border-radius: 50%; border: 4px solid var(--brand-accent); }
+
+/* ---- popover (light System theme) ---- */
+.mn-popover {
+  position: absolute; top: 62px; width: 760px; transform-origin: 100% 0; z-index: 4;
+  border-radius: 24px; overflow: hidden; background: var(--ui-background); color: var(--ui-foreground);
+  border: 2px solid var(--ui-border);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--brand-deep) 75%, transparent);
+}
+.mn-pop-head { display: flex; align-items: center; gap: 20px; padding: 24px 28px; background: var(--ui-surface); border-bottom: 2px solid var(--ui-divider); }
+.mn-pop-head .mn-appicon { width: 48px; height: 48px; }
+.mn-pop-title { display: flex; flex-direction: column; gap: 2px; }
+.mn-pop-title b { font-size: 26px; font-weight: 600; }
+.mn-pop-title span { font-size: 20px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.mn-pill {
+  margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
+  color: var(--ui-warning); font-size: 20px; font-weight: 600;
+  background: color-mix(in srgb, var(--ui-warning) 12%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ui-warning) 30%, transparent);
+}
+.mn-pill .mn-env { width: 20px; height: 15px; }
+.mn-cards { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; }
+.mn-card { border-radius: 20px; background: var(--ui-card); border: 2px solid var(--ui-border); overflow: hidden; }
+.mn-card.open { border-color: color-mix(in srgb, var(--ui-primary) 45%, transparent); }
+.mn-card-head { display: flex; align-items: center; gap: 20px; padding: 20px 24px; }
+.mn-card.open .mn-card-head { background: color-mix(in srgb, var(--ui-primary) 6%, transparent); }
+.mn-badge { width: 58px; height: 58px; border-radius: 10px; background: var(--ui-card-elevated); border: 2px solid var(--ui-border-strong); display: grid; place-items: center; }
+.mn-badge img { width: 36px; height: 36px; }
+.mn-card-email { font-size: 24px; font-weight: 600; flex: 1; }
+.mn-chip {
+  font-size: 20px; font-weight: 600; color: var(--ui-warning); padding: 6px 16px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-warning) 12%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ui-warning) 30%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.mn-chev { width: 18px; height: 18px; color: var(--ui-tertiary); }
+.mn-card.open .mn-chev { transform: rotate(90deg); }
+.mn-rows { border-top: 2px solid var(--ui-border); padding: 12px 16px; }
+.mn-arrive { overflow: hidden; }
+.mn-row { padding: 14px 16px; border-radius: 12px; }
+.mn-row-top { display: flex; justify-content: space-between; font-size: 22px; }
+.mn-row-top span { font-size: 18px; color: var(--ui-tertiary); }
+.mn-row-subject { font-size: 20px; color: var(--ui-muted); margin-top: 4px; }
+.mn-bottom { display: flex; gap: 8px; padding: 18px 20px; background: var(--ui-surface); border-top: 2px solid var(--ui-divider); }
+.mn-tool { width: 56px; height: 52px; display: grid; place-items: center; color: var(--ui-muted); }
+.mn-tool svg { width: 26px; height: 26px; }
