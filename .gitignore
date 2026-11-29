@@ -44,3 +44,18 @@ default.profraw
 
 # Generated Mac App Store project
 Store/MailNotifierStore.xcodeproj/
+
+# Rendered media. Finished videos, screenshots and stills live in Google Drive under
+# Reel Renders/<app>/ (reel's default output), never in git. Scene inputs such as logos
+# under marketing/video/*/assets/ stay tracked.
+marketing/**/*.mp4
+marketing/**/*.mov
+marketing/**/*.m4v
+marketing/**/*.webm
+marketing/**/*.gif
+marketing/**/*.png
+marketing/**/*.jpg
+marketing/**/*.jpeg
+marketing/**/*.wav
+!marketing/video/*/assets/**
+marketing/video/_reel/

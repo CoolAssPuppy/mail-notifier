@@ -15,7 +15,7 @@ macOS 4.0.0. This snapshot combines the [launch kit](https://ampcode.com/artifac
 ## Review reference (not public listing copy)
 
 - Demo Mode: **Settings → Updates → right-click Current version → Turn Demo Mode on**. It supplies scripted inboxes without signing in or connecting to live mail.
-- Tip Jar: **Settings → Support Mail Notifier → Send a tip**. Tipping or canceling does not change mail access. Use the separate [review-only screenshot](review-only/tip-jar.png). Check the review note before submitting: the earlier saved note still referred to a one-time tip, and the localization correction did not update it. No reviewer contacts or credentials are included.
+- Tip Jar: **Settings → Support Mail Notifier → Send a tip**. Tipping or canceling does not change mail access. Use the separate review-only screenshot (`review-only/tip-jar.png`). Check the review note before submitting: the earlier saved note still referred to a one-time tip, and the localization correction did not update it. No reviewer contacts or credentials are included.
 - The saved public copy names Microsoft 365. The launch kit records an authorization probe, not a successful work or school mailbox check. Confirm supported account types and any tenant approval limits before publication.
 
 ## Saved localizations
