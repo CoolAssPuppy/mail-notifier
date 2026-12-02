@@ -15,6 +15,12 @@ import Sentry
 /// unsubstituted `$(SENTRY_DSN)` placeholder and stays off. It also stays off
 /// when the person has turned off "Send anonymous usage data".
 enum CrashReporting {
+    enum MailOperation: String {
+        case unreadCount = "unread_count"
+        case messageList = "message_list"
+        case messageDetails = "message_details"
+    }
+
     static func usableDSN(_ value: String?) -> String? {
         guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty, !trimmed.hasPrefix("$(") else { return nil }
@@ -52,7 +58,14 @@ enum CrashReporting {
                           bundle: Bundle = .main) {
         options.dsn = dsn
         options.sendDefaultPii = false
+        // Failed-request capture can attach URL paths even without default PII.
+        options.enableCaptureFailedRequests = false
+        options.enableNetworkTracking = false
         options.enableNetworkBreadcrumbs = false
+        options.tracePropagationTargets = []
+        // The SDK retries cached envelopes without preparing the events again.
+        options.cacheDirectoryPath = (options.cacheDirectoryPath as NSString)
+            .appendingPathComponent("MailNotifierSentryPrivate")
         options.urlSession = URLSession(configuration: TelemetryConsentProtocol.sessionConfiguration())
         options.enableAutoSessionTracking = true
         options.tracesSampleRate = 0.0
@@ -67,6 +80,20 @@ enum CrashReporting {
         if let buildNumber = dist(build) {
             options.dist = buildNumber
         }
+    }
+
+    /// Keep the former 5xx signal without capturing a request or provider error text.
+    static func reportMailHTTPFailure(provider: AccountType, operation: MailOperation, statusCode: Int) {
+        guard Telemetry.isOptedIn, (500...599).contains(statusCode) else { return }
+        let event = Event(level: .error)
+        event.message = SentryMessage(formatted: "Mail provider HTTP failure")
+        event.tags = [
+            "provider": provider.rawValue,
+            "operation": operation.rawValue,
+            "http.status_code": String(statusCode)
+        ]
+        event.fingerprint = ["mail-provider-http-failure", provider.rawValue, operation.rawValue]
+        SentrySDK.capture(event: event)
     }
 
     static func start() {

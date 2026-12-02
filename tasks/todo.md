@@ -1,5 +1,16 @@
 # Todo
 
+## Provider URL privacy
+
+- [x] Trace Sentry network capture and check PostHog for equivalent URL capture.
+- [x] Replace automatic HTTP capture with provider, operation, and status only; isolate the old Sentry queue.
+- [x] Verify synthetic Gmail and Outlook failures, the opt-out, and the standalone app without sending telemetry.
+- [x] Set `$geoip_disable` on Store PostHog events and verify both Release builds.
+
+### Review
+
+Both unsigned Release builds passed for Apple silicon and Intel. The macOS suite had 278 passes and one opt-in snapshot skip. The synthetic Sentry events kept provider, operation, and HTTP status but no request fields or identifiers. No production telemetry data or settings changed.
+
 ## Mac App Store launch handoff
 
 ### Plan

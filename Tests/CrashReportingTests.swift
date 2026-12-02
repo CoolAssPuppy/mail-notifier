@@ -14,6 +14,78 @@ import Sentry
 
 final class CrashReportingTests: XCTestCase {
 
+    func testSentryDoesNotCollectNetworkRequestsOrRetryTheOldCache() {
+        let options = Options()
+        let oldCache = options.cacheDirectoryPath
+        CrashReporting.configure(options, dsn: "http://test@localhost/1")
+
+        XCTAssertFalse(options.enableCaptureFailedRequests)
+        XCTAssertFalse(options.enableNetworkTracking)
+        XCTAssertFalse(options.enableNetworkBreadcrumbs)
+        XCTAssertTrue(options.tracePropagationTargets.isEmpty)
+        XCTAssertNotEqual(options.cacheDirectoryPath, oldCache)
+    }
+
+    func testSyntheticProviderFailuresKeepStatusButNoRequestData() async throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: Telemetry.optInKey)
+        defaults.set(true, forKey: Telemetry.optInKey)
+        let cache = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            SentrySDK.close()
+            defaults.set(previous, forKey: Telemetry.optInKey)
+            try? FileManager.default.removeItem(at: cache)
+        }
+        let lock = NSLock()
+        var captured: [Event] = []
+        SentrySDK.start { options in
+            CrashReporting.configure(options, dsn: "http://test@localhost/1")
+            options.cacheDirectoryPath = cache.path
+            options.enableCrashHandler = false
+            options.enableAutoSessionTracking = false
+            options.beforeSend = { event in
+                lock.withLock { captured.append(event) }
+                return nil
+            }
+        }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SyntheticFailureProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+
+        let fixtures: [(String, AccountType, CrashReporting.MailOperation)] = [
+            ("https://gmail.googleapis.com/gmail/v1/users/fixture-mailbox%40example.invalid/messages/fixture-message?cursor=fixture-query",
+             .gmail, .messageDetails),
+            ("https://graph.microsoft.com/v1.0/users/fixture-mailbox/mailFolders/fixture-folder?cursor=fixture-query",
+             .outlook, .unreadCount)
+        ]
+        for (path, provider, operation) in fixtures {
+            let url = try XCTUnwrap(URL(string: path))
+            let (_, response) = try await session.data(from: url)
+            let status = try XCTUnwrap(response as? HTTPURLResponse).statusCode
+            CrashReporting.reportMailHTTPFailure(provider: provider, operation: operation, statusCode: status)
+        }
+        CrashReporting.reportMailHTTPFailure(provider: .gmail, operation: .messageList, statusCode: 499)
+        CrashReporting.reportMailHTTPFailure(provider: .gmail, operation: .messageList, statusCode: 600)
+        defaults.set(false, forKey: Telemetry.optInKey)
+        CrashReporting.reportMailHTTPFailure(provider: .gmail, operation: .messageList, statusCode: 503)
+
+        let events = lock.withLock { captured }
+        XCTAssertEqual(events.map(\.tags), [
+            ["provider": "gmail", "operation": "message_details", "http.status_code": "503"],
+            ["provider": "outlook", "operation": "unread_count", "http.status_code": "502"]
+        ])
+        for event in events {
+            let payload = event.serialize()
+            XCTAssertNil(payload["request"])
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
+            XCTAssertFalse(json.contains("fixture-"))
+            XCTAssertFalse(json.contains("gmail.googleapis.com"))
+            XCTAssertFalse(json.contains("graph.microsoft.com"))
+        }
+    }
+
     func testTelemetryTransportsBlockRequestsWhenConsentIsOff() async throws {
         let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: Telemetry.optInKey)
@@ -102,4 +174,20 @@ final class CrashReportingTests: XCTestCase {
         )
         XCTAssertEqual(CrashReporting.dist(build), build)
     }
+}
+
+private final class SyntheticFailureProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let url = request.url!
+        let status = url.host == "gmail.googleapis.com" ? 503 : 502
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil,
+                                       headerFields: ["Location": url.absoluteString])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }

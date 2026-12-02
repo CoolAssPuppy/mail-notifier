@@ -48,7 +48,7 @@ final class GmailProvider: NSObject, MailProvider {
         }
 
         let query = GTLRGmailQuery_UsersLabelsGet.query(
-            withUserId: authorization.userEmail ?? "me",
+            withUserId: "me",
             identifier: defaultLabel
         )
         let service = GTLRGmailService()
@@ -56,7 +56,7 @@ final class GmailProvider: NSObject, MailProvider {
 
         service.executeQuery(query) { _, result, error in
             if let error {
-                completion(.failure(Self.mapGmailError(error)))
+                completion(.failure(Self.reportFailure(error, operation: .unreadCount)))
                 return
             }
             guard let label = result as? GTLRGmail_Label else {
@@ -73,7 +73,7 @@ final class GmailProvider: NSObject, MailProvider {
             return
         }
 
-        let query = GTLRGmailQuery_UsersMessagesList.query(withUserId: authorization.userEmail ?? "me")
+        let query = GTLRGmailQuery_UsersMessagesList.query(withUserId: "me")
         query.q = "is:unread"
         query.labelIds = [defaultLabel]
         query.maxResults = UInt(limit)
@@ -83,7 +83,7 @@ final class GmailProvider: NSObject, MailProvider {
 
         service.executeQuery(query) { [weak self] _, result, error in
             if let error {
-                completion(.failure(Self.mapGmailError(error)))
+                completion(.failure(Self.reportFailure(error, operation: .messageList)))
                 return
             }
             guard let list = result as? GTLRGmail_ListMessagesResponse else {
@@ -146,6 +146,14 @@ extension GmailProvider {
 // MARK: - Private
 
 private extension GmailProvider {
+    static func reportFailure(_ error: Error, operation: CrashReporting.MailOperation) -> MailProviderError {
+        let mapped = mapGmailError(error)
+        if case .httpError(let statusCode) = mapped {
+            CrashReporting.reportMailHTTPFailure(provider: .gmail, operation: operation, statusCode: statusCode)
+        }
+        return mapped
+    }
+
     func fetchMessageDetails(ids: [String], completion: @escaping (Result<[Message], MailProviderError>) -> Void) {
         guard let authorization else {
             completion(.failure(.authenticationRequired))
@@ -155,7 +163,7 @@ private extension GmailProvider {
         let batchQuery = GTLRBatchQuery()
         for id in ids {
             let query = GTLRGmailQuery_UsersMessagesGet.query(
-                withUserId: authorization.userEmail ?? "me",
+                withUserId: "me",
                 identifier: id
             )
             query.fields = "id, snippet, payload(headers), internalDate"
@@ -168,7 +176,7 @@ private extension GmailProvider {
         service.executeQuery(batchQuery) { [weak self] _, result, error in
             guard let self else { return }
             if let error {
-                completion(.failure(Self.mapGmailError(error)))
+                completion(.failure(Self.reportFailure(error, operation: .messageDetails)))
                 return
             }
             guard let batchResult = result as? GTLRBatchResult,

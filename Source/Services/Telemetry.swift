@@ -161,7 +161,11 @@ final class PostHogBackend: TelemetryBackend {
         config.captureApplicationLifecycleEvents = false
         config.captureScreenViews = false
         #if MAC_APP_STORE
-        config.disableGeoIp = true
+        // Apply to every queued event, including the SDK's identify event.
+        config.setBeforeSend { event in
+            event.properties["$geoip_disable"] = true
+            return event
+        }
         #endif
         config.urlSessionConfiguration = TelemetryConsentProtocol.sessionConfiguration()
         PostHogSDK.shared.setup(config)

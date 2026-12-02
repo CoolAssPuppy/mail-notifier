@@ -68,7 +68,8 @@ final class OutlookProvider: NSObject, MailProvider {
 
     func fetchUnreadCount(completion: @escaping (Result<Int, MailProviderError>) -> Void) {
         performAuthorizedRequest(
-            url: "https://graph.microsoft.com/v1.0/me/mailFolders/Inbox?$select=unreadItemCount"
+            url: "https://graph.microsoft.com/v1.0/me/mailFolders/Inbox?$select=unreadItemCount",
+            operation: .unreadCount
         ) { result in
             switch result {
             case .success(let data):
@@ -97,7 +98,7 @@ final class OutlookProvider: NSObject, MailProvider {
             return
         }
 
-        performAuthorizedRequest(url: url.absoluteString) { [weak self] result in
+        performAuthorizedRequest(url: url.absoluteString, operation: .messageList) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let data):
@@ -118,7 +119,8 @@ final class OutlookProvider: NSObject, MailProvider {
 // MARK: - Private
 
 private extension OutlookProvider {
-    func performAuthorizedRequest(url: String, completion: @escaping (Result<Data, MailProviderError>) -> Void) {
+    func performAuthorizedRequest(url: String, operation: CrashReporting.MailOperation,
+                                  completion: @escaping (Result<Data, MailProviderError>) -> Void) {
         guard let authState else {
             completion(.failure(.authenticationRequired))
             return
@@ -175,6 +177,8 @@ private extension OutlookProvider {
                 }
 
                 guard (200...299).contains(httpResponse.statusCode) else {
+                    CrashReporting.reportMailHTTPFailure(provider: .outlook, operation: operation,
+                                                         statusCode: httpResponse.statusCode)
                     DispatchQueue.main.async {
                         completion(.failure(.httpError(statusCode: httpResponse.statusCode)))
                     }
