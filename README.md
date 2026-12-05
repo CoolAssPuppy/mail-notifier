@@ -8,7 +8,7 @@ This project was inspired by [Gmail Notifr](https://ashchan.com/projects/gmail-n
 
 Mail Notifier is a ground-up rewrite designed for modern macOS development best practices and built to pass Google's CASA (Cloud Application Security Assessment) review. While it shares the same general purpose as the original project, the codebase has been completely rewritten using contemporary SwiftUI patterns, modern Swift concurrency, and a modular architecture.
 
-[Download and start using](https://www.strategicnerds.com/apps/mailnotifier). It's free for one account, pay whatever you want (including nothing) for more accounts. Or read on for building and running on your own.
+[Download Mail Notifier for Mac](https://www.strategicnerds.com/api/apps/mailnotifier/download). One account is free. Mail Notifier Pro unlocks additional accounts with an annual subscription. Choose your price at Polar checkout.
 
 ## Features
 
@@ -156,7 +156,7 @@ mdfind "kMDItemCFBundleIdentifier == com.strategicnerds.MailNotifierApp" \
 
 Mail Notifier is distributed as a signed, notarized DMG. To install:
 
-1. Download the latest DMG: [coolasspuppy.com/mail-notifier-updates](https://coolasspuppy.com/mail-notifier-updates) (redirects to the current appcast; the newest `<enclosure url>` is the DMG).
+1. [Download the latest DMG](https://www.strategicnerds.com/api/apps/mailnotifier/download).
 2. Open the DMG and drag `Mail Notifier.app` to `/Applications`.
 3. Launch it. macOS will verify the notarization ticket the first time you open the app.
 
@@ -164,9 +164,9 @@ Once installed, the app checks for updates automatically once a day, and you can
 
 If you previously had the Mac App Store build installed, delete that one from `/Applications` before dragging the DMG build in — the App Store version and the Developer ID version can't coexist under the same bundle identifier.
 
-## Support independent development
+## Mail Notifier Pro
 
-Google forces indie developers who want to build email apps to spend roughly $1000 a year on the mandatory CASA security assessment. This app depends on your generosity to keep going. If Mail Notifier is useful to you, consider paying $5-10 a year in-app. Or if you can't, pay nothing and unlock the Pro features. Up to you. Hopefully enough folks pay to defray the costs of paying Google's extortion fee.
+To check more than one account, open **Settings → Subscription → Get Mail Notifier Pro**. Polar shows the current price options and renewal terms at checkout. After subscribing, paste your license key in the Subscription card. Existing subscribers can keep using their license or select **Manage subscription** to open the Polar customer portal.
 
 ## Setup for personal use
 
@@ -251,7 +251,7 @@ See [SPARKLE.md](SPARKLE.md) for the one-time Sparkle signing-key and Dub.co sho
 ./scripts/release.sh 3.1.0 "<li>What changed.</li><li>Another thing.</li>"
 ```
 
-This bumps `project.yml`, archives, exports a Developer ID-signed `.app`, notarizes and staples it, builds a signed + notarized + Sparkle-signed DMG, and uploads the DMG plus the updated appcast to the `downloads` Supabase bucket. Commit `project.yml` and `dist/appcast.xml` after the script finishes.
+This bumps the standalone build number in `project.yml`, exports a Developer ID-signed app, notarizes and staples the app and DMG, signs the DMG for Sparkle, and publishes the DMG and appcast to Cloudflare R2. It publishes to the live feed, so do not run it for a local verification build.
 
 ### Mac App Store build
 
